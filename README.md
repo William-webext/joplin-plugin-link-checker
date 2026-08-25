@@ -5,7 +5,7 @@ A native Joplin plugin that scans your notebooks for broken external links
 Wayback Machine recovery for links that are truly gone.
 
 ![Version](https://img.shields.io/npm/v/joplin-plugin-link-checker)
-![License](https://img.shields.io/github/license/William-webext/joplin-plugin-link-checker)
+![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 ---
 
@@ -113,6 +113,13 @@ Available under **Options → Plugins → Link Checker**:
 | Ignored domains | Comma-separated list of domains to skip during scans | includes localhost/private IP ranges |
 | Ignored URLs | Comma-separated list of individual URLs to skip during scans | *(empty)* |
 
+## Support This Project
+
+If you find this plugin useful, consider buying me a coffee to support
+continued development and maintenance:
+
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/webext)
+
 ## Contributing
 
 Issues and pull requests are welcome — if you hit a bug or have an idea
@@ -121,5 +128,5 @@ description of what you'd like to see).
 
 ## License
 
-MIT License. Feel free to contribute or report issues on the
+AGPL-3.0 License. Feel free to contribute or report issues on the
 [GitHub repository](https://github.com/William-webext/joplin-plugin-link-checker)!
