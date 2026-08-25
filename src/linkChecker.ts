@@ -1,9 +1,62 @@
+// Rimuove i blocchi di codice Markdown dal testo prima dell'estrazione dei
+// link, cosi' URL fittizi/di esempio scritti dentro frammenti di codice
+// (es. "https://localhost:8080" in un blocco ```...```) non vengono trattati
+// come link reali della nota e validati inutilmente (falsi positivi).
+// Sostituiti con uno spazio (non stringa vuota) per evitare che testo prima
+// e dopo il blocco rimosso si "incolli" formando per errore un nuovo token.
+function stripCodeBlocks(text: string): string {
+  if (!text) return '';
+  // Blocchi "fenced" su piu' righe, sia con backtick che con tilde
+  // (```codice``` oppure ~~~codice~~~), nello standard Markdown/CommonMark.
+  let cleaned = text.replace(/```[\s\S]*?```/g, ' ').replace(/~~~[\s\S]*?~~~/g, ' ');
+  // Span di codice inline sulla stessa riga, es. `come questo`.
+  cleaned = cleaned.replace(/`[^`\n]*`/g, ' ');
+  return cleaned;
+}
+
+// Rimuove la punteggiatura finale da un URL grezzamente estratto dal testo.
+// Le parentesi tonde sono un caso speciale: alcuni URL le contengono
+// legittimamente come parte del path (es. voci Wikipedia con
+// disambiguazione: ".../wiki/Example_(disambiguation)"). Una parentesi
+// chiusa finale viene rimossa solo se "sbilanciata" (l'URL ha piu' ')' che
+// '(' complessivamente): questo indica che si tratta di normale
+// punteggiatura di chiusura frase (es. "vedi (https://esempio.com)."), non
+// parte dell'URL stesso. Il resto della punteggiatura finale comune (.,>])
+// viene invece sempre rimosso, un carattere alla volta, per gestire
+// correttamente anche sequenze miste come ")." in qualsiasi ordine.
+function stripTrailingPunctuation(url: string): string {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const last = url.slice(-1);
+    if (last === ')') {
+      const opens = (url.match(/\(/g) || []).length;
+      const closes = (url.match(/\)/g) || []).length;
+      if (closes > opens) {
+        url = url.slice(0, -1);
+        changed = true;
+      }
+      // Se bilanciata, ci si ferma: e' una parentesi legittima dell'URL.
+    } else if (last === '.' || last === ',' || last === '>' || last === ']') {
+      url = url.slice(0, -1);
+      changed = true;
+    }
+  }
+  return url;
+}
+
 export function extractLinks(text: string): string[] {
   if (!text) return [];
-  // Regex per estrarre URL HTTP/HTTPS ripulendo la formattazione Markdown
-  const urlRegex = /https?:\/\/[^\s\)\>\]\'\"]+/g;
-  const matches = text.match(urlRegex) || [];
-  const cleaned = matches.map(url => url.replace(/[\.\,\)\>\]]+$/, ''));
+  const cleanedText = stripCodeBlocks(text);
+  // Regex per estrarre URL HTTP/HTTPS. ')' non e' esclusa dal corpo
+  // catturato (a differenza di spazio/>/]/apice/virgolette, che restano
+  // stop-char veri e propri): e' stripTrailingPunctuation() sopra a
+  // decidere, in base al bilanciamento delle parentesi, se una ')' finale
+  // fa parte dell'URL (es. voci Wikipedia con disambiguazione) o va
+  // rimossa come normale punteggiatura di chiusura frase.
+  const urlRegex = /https?:\/\/[^\s\>\]\'\"]+/g;
+  const matches = cleanedText.match(urlRegex) || [];
+  const cleaned = matches.map(stripTrailingPunctuation);
   return Array.from(new Set(cleaned));
 }
 
